@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calcolatore Rampa a Norme</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --success-color: #27ae60;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--primary-color);
+            min-height: 100vh;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+        }
+        
+        .calculator-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+        
+        .card-header {
+            background: var(--primary-color);
+            color: white;
+            padding: 1.5rem;
+        }
+        
+        .form-section {
+            padding: 1.5rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .form-section:last-child {
+            border-bottom: none;
+        }
+        
+        .result-card {
+            background: var(--success-color);
+            color: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-align: center;
+            margin-top: 1.5rem;
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.3);
+        }
+        
+        .result-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+        }
+        
+        .normative-info {
+            background: var(--light-color);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .info-icon {
+            color: var(--secondary-color);
+            font-size: 1.2rem;
+            margin-right: 0.5rem;
+        }
+        
+        .visualization {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .ramp-diagram {
+            height: 200px;
+            position: relative;
+            margin: 2rem 0;
+            border-bottom: 2px solid #ddd;
+        }
+        
+        .ramp-line {
+            position: absolute;
+            bottom: 0;
+            height: 4px;
+            background: var(--secondary-color);
+            transform-origin: left bottom;
+        }
+        
+        .height-indicator {
+            position: absolute;
+            right: 0;
+            height: 0;
+            width: 20px;
+            border-right: 2px solid var(--accent-color);
+        }
+        
+        .height-label {
+            position: absolute;
+            right: 25px;
+            font-size: 0.8rem;
+            color: var(--accent-color);
+        }
+        
+        .length-label {
+            position: absolute;
+            bottom: -25px;
+            left: 0;
+            font-size: 0.8rem;
+            color: var(--secondary-color);
+        }
+        
+        .btn-calculate {
+            background: var(--secondary-color);
+            border: none;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+        }
+        
+        .btn-calculate:hover {
+            background: #2980b9;
+        }
+        
+        .input-group-text {
+            background: var(--light-color);
+        }
+        
+        .compliance-badge {
+            display: inline-block;
+            padding: 0.35rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .badge-compliant {
+            background: rgba(39, 174, 96, 0.2);
+            color: var(--success-color);
+        }
+        
+        .badge-noncompliant {
+            background: rgba(231, 76, 60, 0.2);
+            color: var(--accent-color);
+        }
+        
+        footer {
+            background: var(--primary-color);
+            color: white;
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+        
+        @media (max-width: 768px) {
+            .result-value {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark" style="background-color: var(--primary-color);">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-calculator me-2"></i>Calcolatore Rampa
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#calculator">Calcolatore</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#normative">Normative</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#info">Informazioni</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="calculator-card">
+                    <div class="card-header text-center">
+                        <h1 class="h3 mb-0">Calcolatore Rampa a Norme</h1>
+                        <p class="mb-0">Calcola le dimensioni di una rampa secondo le normative italiane</p>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h3 class="h5 mb-3"><i class="bi bi-input-cursor-text"></i> Dati di Input</h3>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="height" class="form-label">Altezza da superare (cm)</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="height" min="1" max="200" value="7">
+                                    <span class="input-group-text">cm</span>
+                                </div>
+                                <div class="form-text">Inserisci il dislivello da superare</div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="slope" class="form-label">Pendenza (%)</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="slope" min="1" max="20" value="12" step="0.1">
+                                    <span class="input-group-text">%</span>
+                                </div>
+                                <div class="form-text">Pendenza massima consentita: 12% per nuove costruzioni</div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <button id="calculateBtn" class="btn btn-calculate w-100">
+                                    <i class="bi bi-calculator me-2"></i>Calcola Lunghezza Rampa
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h3 class="h5 mb-3"><i class="bi bi-graph-up"></i> Risultati</h3>
+                        
+                        <div id="resultSection" class="d-none">
+                            <div class="result-card">
+                                <h4 class="h6">LUNGHEZZA RAMPA NECESSARIA</h4>
+                                <div class="result-value" id="resultLength">0 cm</div>
+                                <p id="resultText" class="mb-0">La tua rampa rispetta le normative</p>
+                            </div>
+                            
+                            <div class="visualization">
+                                <h5 class="h6 mb-3">Visualizzazione Rampa</h5>
+                                <div class="ramp-diagram" id="rampDiagram">
+                                    <!-- Diagramma verrà generato via JavaScript -->
+                                </div>
+                            </div>
+                            
+                            <div class="normative-info">
+                                <h5 class="h6 mb-3"><i class="bi bi-info-circle"></i> Verifica Normativa</h5>
+                                <div id="complianceCheck">
+                                    <!-- Verifica normativa verrà generata via JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="noResult" class="text-center py-4">
+                            <i class="bi bi-arrow-up-circle display-4 text-muted"></i>
+                            <p class="mt-2 text-muted">Inserisci i dati e clicca "Calcola" per vedere i risultati</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Sezione Normative -->
+                <div class="calculator-card mt-4" id="normative">
+                    <div class="card-header">
+                        <h2 class="h4 mb-0"><i class="bi bi-journal-text me-2"></i>Normative di Riferimento</h2>
+                    </div>
+                    <div class="form-section">
+                        <p>Secondo il <strong>Decreto Ministeriale 236/89</strong>, le rampe devono rispettare i seguenti parametri:</p>
+                        
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Pendenza</th>
+                                        <th>Lunghezza Massima</th>
+                                        <th>Riposo Intermedio</th>
+                                        <th>Applicazione</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>≤ 8%</td>
+                                        <td>Nessun limite</td>
+                                        <td>Ogni 15 m</td>
+                                        <td>Nuove costruzioni</td>
+                                    </tr>
+                                    <tr>
+                                        <td>10%</td>
+                                        <td>10 m</td>
+                                        <td>Ogni 10 m</td>
+                                        <td>Nuove costruzioni</td>
+                                    </tr>
+                                    <tr>
+                                        <td>12%</td>
+                                        <td>10 m</td>
+                                        <td>Ogni 10 m</td>
+                                        <td>Nuove costruzioni</td>
+                                    </tr>
+                                    <tr>
+                                        <td>14%</td>
+                                        <td>3 m</td>
+                                        <td>Ogni 3 m</td>
+                                        <td>Spazi limitati</td>
+                                    </tr>
+                                    <tr>
+                                        <td>16%</td>
+                                        <td>2 m</td>
+                                        <td>Ogni 2 m</td>
+                                        <td>Ristrutturazioni</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <h5 class="h6 mt-4">Altri Requisiti</h5>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex align-items-center">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                Larghezza minima: 90 cm
+                            </li>
+                            <li class="list-group-item d-flex align-items-center">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                Corrimano su entrambi i lati
+                            </li>
+                            <li class="list-group-item d-flex align-items-center">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                Riposi intermedi: minimo 150 cm
+                            </li>
+                            <li class="list-group-item d-flex align-items-center">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                Piano orizzontale in testa e in coda: minimo 150 cm
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Sezione Informazioni -->
+                <div class="calculator-card mt-4" id="info">
+                    <div class="card-header">
+                        <h2 class="h4 mb-0"><i class="bi bi-question-circle me-2"></i>Informazioni</h2>
+                    </div>
+                    <div class="form-section">
+                        <h5 class="h6">Come utilizzare il calcolatore</h5>
+                        <p>Inserisci l'altezza da superare e la pendenza desiderata per calcolare automaticamente la lunghezza necessaria della rampa.</p>
+                        
+                        <h5 class="h6 mt-4">Formula di calcolo</h5>
+                        <p>La lunghezza della rampa si calcola con la formula:</p>
+                        <div class="bg-light p-3 rounded text-center mb-3">
+                            <strong>Lunghezza (cm) = Altezza (cm) / (Pendenza (%) / 100)</strong>
+                        </div>
+                        
+                        <h5 class="h6 mt-4">Note importanti</h5>
+                        <ul>
+                            <li>Le pendenze superiori al 12% sono consentite solo in casi particolari</li>
+                            <li>Per dislivelli superiori a 3.20 m, è necessario prevedere un ascensore</li>
+                            <li>Le rampe devono essere realizzate con materiali antisdrucciolevoli</li>
+                            <li>È necessario prevedere una protezione laterale per altezze superiori a 50 cm</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center">
+        <div class="container">
+            <p class="mb-0">Calcolatore Rampa a Norme &copy; 2023 - Strumento per progettazione accessibile</p>
+            <p class="mb-0 small">I risultati sono indicativi. Verificare sempre con le normative vigenti.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const calculateBtn = document.getElementById('calculateBtn');
+            const heightInput = document.getElementById('height');
+            const slopeInput = document.getElementById('slope');
+            const resultSection = document.getElementById('resultSection');
+            const noResult = document.getElementById('noResult');
+            const resultLength = document.getElementById('resultLength');
+            const resultText = document.getElementById('resultText');
+            const complianceCheck = document.getElementById('complianceCheck');
+            const rampDiagram = document.getElementById('rampDiagram');
+            
+            // Calcola al caricamento della pagina se ci sono valori predefiniti
+            if (heightInput.value && slopeInput.value) {
+                calculateRamp();
+            }
+            
+            calculateBtn.addEventListener('click', calculateRamp);
+            
+            function calculateRamp() {
+                const height = parseFloat(heightInput.value);
+                const slope = parseFloat(slopeInput.value);
+                
+                if (isNaN(height) || isNaN(slope) || height <= 0 || slope <= 0) {
+                    alert('Inserisci valori validi per altezza e pendenza');
+                    return;
+                }
+                
+                // Calcola la lunghezza
+                const length = height / (slope / 100);
+                
+                // Mostra i risultati
+                resultLength.textContent = `${length.toFixed(1)} cm`;
+                noResult.classList.add('d-none');
+                resultSection.classList.remove('d-none');
+                
+                // Aggiorna il testo del risultato
+                updateResultText(height, slope, length);
+                
+                // Verifica la conformità normativa
+                checkCompliance(height, slope, length);
+                
+                // Disegna il diagramma
+                drawDiagram(height, length);
+            }
+            
+            function updateResultText(height, slope, length) {
+                let text = '';
+                
+                if (slope <= 8) {
+                    text = 'Pendenza ottimale per accessibilità universale';
+                } else if (slope <= 12) {
+                    text = 'Pendenza conforme per nuove costruzioni';
+                } else if (slope <= 14) {
+                    text = 'Pendenza consentita solo in spazi limitati';
+                } else if (slope <= 16) {
+                    text = 'Pendenza consentita solo per ristrutturazioni';
+                } else {
+                    text = 'Pendenza superiore ai limiti normativi';
+                }
+                
+                resultText.textContent = text;
+            }
+            
+            function checkCompliance(height, slope, length) {
+                let html = '';
+                
+                // Verifica pendenza
+                if (slope <= 12) {
+                    html += `<span class="compliance-badge badge-compliant"><i class="bi bi-check-circle-fill"></i> Pendenza ≤ 12%</span>`;
+                } else if (slope <= 16) {
+                    html += `<span class="compliance-badge badge-noncompliant"><i class="bi bi-exclamation-triangle-fill"></i> Pendenza ${slope}% (max 12% nuove costruzioni)</span>`;
+                } else {
+                    html += `<span class="compliance-badge badge-noncompliant"><i class="bi bi-x-circle-fill"></i> Pendenza ${slope}% supera i limiti</span>`;
+                }
+                
+                // Verifica lunghezza massima
+                const maxLength = slope <= 8 ? 1500 : (slope <= 12 ? 1000 : (slope <= 14 ? 300 : 200));
+                
+                if (length <= maxLength) {
+                    html += `<span class="compliance-badge badge-compliant"><i class="bi bi-check-circle-fill"></i> Lunghezza OK</span>`;
+                } else {
+                    html += `<span class="compliance-badge badge-noncompliant"><i class="bi bi-exclamation-triangle-fill"></i> Lunghezza eccessiva (max ${maxLength} cm)</span>`;
+                }
+                
+                // Verifica necessità di riposi intermedi
+                if (length > (slope <= 8 ? 1500 : 1000)) {
+                    html += `<span class="compliance-badge badge-noncompliant"><i class="bi bi-exclamation-triangle-fill"></i> Necessari riposi intermedi</span>`;
+                } else {
+                    html += `<span class="compliance-badge badge-compliant"><i class="bi bi-check-circle-fill"></i> Nessun riposo intermedio necessario</span>`;
+                }
+                
+                complianceCheck.innerHTML = html;
+            }
+            
+            function drawDiagram(height, length) {
+                const diagramWidth = rampDiagram.offsetWidth - 40;
+                const diagramHeight = rampDiagram.offsetHeight;
+                
+                // Calcola la scala per adattare il diagramma
+                const scale = Math.min(diagramWidth / length, diagramHeight / height);
+                
+                const visualLength = length * scale;
+                const visualHeight = height * scale;
+                
+                // Angolo della rampa in gradi
+                const angle = Math.atan(visualHeight / visualLength) * (180 / Math.PI);
+                
+                rampDiagram.innerHTML = `
+                    <div class="ramp-line" style="width: ${visualLength}px; transform: rotate(${-angle}deg);"></div>
+                    <div class="height-indicator" style="height: ${visualHeight}px; bottom: 0;"></div>
+                    <div class="height-label" style="bottom: ${visualHeight/2}px;">${height} cm</div>
+                    <div class="length-label">${length.toFixed(1)} cm</div>
+                `;
+            }
+            
+            // Aggiungi anche il calcolo automatico al cambiamento dei valori
+            heightInput.addEventListener('input', calculateRamp);
+            slopeInput.addEventListener('input', calculateRamp);
+        });
+    </script>
+</body>
+</html>
